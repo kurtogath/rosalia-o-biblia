@@ -127,9 +127,12 @@ export default function Home() {
           );
         }, 500);
       }
-    } catch (err: any) {
-      setMessage(err.message || "Error al comprobar");
-      analytics.trackError("check_answer", err.message || "Unknown error");
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Error al comprobar");
+      analytics.trackError(
+        "check_answer",
+        err instanceof Error ? err.message : "Unknown error"
+      );
     } finally {
       setLoading(false);
     }
@@ -317,9 +320,9 @@ https://rosalia.unkedition.com/
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
               className="lucide lucide-share-icon lucide-share"
             >
               <path d="M12 2v13" />
