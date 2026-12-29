@@ -22,9 +22,11 @@ export async function generateStoryImage(
   
     try {
       const bgImage = await loadImage(backgroundImageUrl);
-      const imgSize = 700;
-      const imgX = (canvas.width - imgSize) / 2;
-      const imgY = 300;
+      // Alto según la proporción original, para no deformar la foto
+      const imgWidth = 900;
+      const imgHeight = (imgWidth * bgImage.height) / bgImage.width;
+      const imgX = (canvas.width - imgWidth) / 2;
+      const imgY = 380;
       
       // Sombra para la imagen
       ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
@@ -32,7 +34,7 @@ export async function generateStoryImage(
       ctx.shadowOffsetY = 10;
       
       // Dibujar imagen con bordes redondeados
-      roundedImage(ctx, imgX, imgY, imgSize, imgSize, 20, bgImage);
+      roundedImage(ctx, imgX, imgY, imgWidth, imgHeight, 20, bgImage);
       
       // Reset shadow
       ctx.shadowColor = 'transparent';
@@ -72,7 +74,7 @@ export async function generateStoryImage(
       const logoX = (canvas.width - logoSize) / 2;
       const logoY = canvas.height - 400;
       ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
-    } catch (error) {
+    } catch {
       // Si no hay logo, mostrar texto
       ctx.font = 'bold 40px Arial, sans-serif';
       ctx.fillStyle = '#ffffff';
@@ -154,7 +156,9 @@ export async function generateStoryImage(
           return;
         }
       } catch (error) {
-        console.log('Share cancelled or error:', error);
+        // Si la persona cierra el menú de compartir, no hay nada más que hacer
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        console.error('Error sharing image:', error);
       }
     }
     

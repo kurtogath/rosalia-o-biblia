@@ -33,7 +33,7 @@ export default function StartModal({
   };
 
   return (
-    <div className="modal-overlay fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="modal-overlay fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
       <div className="modal-content bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative animate-fadeIn">
         <button
           onClick={onClose}

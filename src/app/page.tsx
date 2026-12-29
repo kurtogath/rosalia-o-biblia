@@ -15,6 +15,45 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+// Mensajes según el porcentaje de aciertos: "tweet" en primera persona para
+// compartir y "screen" para la pantalla final.
+const RESULTS = [
+  {
+    min: 100,
+    emoji: "🎉",
+    tweet: "¡Perfecto! Acerté todas las frases",
+    screen: "¡Perfecto! Las has acertado todas",
+  },
+  {
+    min: 80,
+    emoji: "🔥",
+    tweet: "¡Casi perfecto! Soy un experto",
+    screen: "¡Casi perfecto! Te sabes las dos",
+  },
+  {
+    min: 60,
+    emoji: "👍",
+    tweet: "¡Buen resultado! Me defiendo bien",
+    screen: "¡Buen resultado! Te defiendes bien",
+  },
+  {
+    min: 40,
+    emoji: "💪",
+    tweet: "No está mal, pero puedo mejorar",
+    screen: "No está mal, pero puedes mejorar",
+  },
+  {
+    min: 0,
+    emoji: "😅",
+    tweet: "Esto es más difícil de lo que pensaba",
+    screen: "Es más difícil de lo que parece",
+  },
+];
+
+const getResult = (percentage: number) =>
+  RESULTS.find((result) => percentage >= result.min) ??
+  RESULTS[RESULTS.length - 1];
+
 export default function Home() {
   const [gameStarted, setGameStarted] = useState<boolean>(false);
   const [showModal, setShowModal] = useState<boolean>(false);
@@ -25,6 +64,7 @@ export default function Home() {
   const [hasChecked, setHasChecked] = useState<boolean>(false);
   const [lastCheck, setLastCheck] = useState<boolean | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [origen, setOrigen] = useState<string | null>(null);
   const [quoteCount, setQuoteCount] = useState<number>(10);
   const [correctAnswers, setCorrectAnswers] = useState<number>(0);
@@ -46,6 +86,7 @@ export default function Home() {
 
   const fetchQuotes = async (count: number) => {
     setLoading(true);
+    setError(null);
     setMessage(null);
     setOrigen(null);
     setLastCheck(null);
@@ -58,13 +99,17 @@ export default function Home() {
       setCurrentQuoteIndex(0);
       setWrongAnswers(0);
       setCorrectAnswers(0);
+      // Puede venir de una partida a medias (al pulsar el logo)
+      setHasChecked(false);
       setGameStarted(true);
       setGameStartTime(Date.now());
 
       // Track game started
       analytics.trackGameStarted(count);
     } catch (err) {
-      setMessage("Error cargando frases");
+      setError(
+        "No se han podido cargar las frases. Revisa tu conexión e inténtalo de nuevo."
+      );
       analytics.trackError(
         "fetch_quotes",
         err instanceof Error ? err.message : "Unknown error"
@@ -88,6 +133,7 @@ export default function Home() {
     if (!currentQuote || hasChecked) return;
 
     setLoading(true);
+    setError(null);
     setMessage(null);
     setOrigen(null);
 
@@ -128,7 +174,9 @@ export default function Home() {
         }, 500);
       }
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Error al comprobar");
+      setError(
+        "No se ha podido comprobar la respuesta. Revisa tu conexión e inténtalo de nuevo."
+      );
       analytics.trackError(
         "check_answer",
         err instanceof Error ? err.message : "Unknown error"
@@ -151,7 +199,6 @@ export default function Home() {
       setMessage(null);
       setOrigen(null);
     } else {
-      setMessage("¡Has completado todas las frases!");
       setCurrentQuote(null);
     }
   };
@@ -166,6 +213,7 @@ export default function Home() {
     setQuotes([]);
     setHasChecked(false);
     setLastCheck(null);
+    setError(null);
     setMessage(null);
     setOrigen(null);
     setCorrectAnswers(0);
@@ -179,28 +227,9 @@ export default function Home() {
     // Track share
     analytics.trackShareResult("twitter", correctAnswers, quoteCount);
 
-    // Mensaje dinámico según puntuación
-    let message = "";
-    let emoji = "";
+    const { emoji, tweet } = getResult(percentage);
 
-    if (percentage === 100) {
-      message = "¡Perfecto! Acerté todas las frases";
-      emoji = "🎉";
-    } else if (percentage >= 80) {
-      message = "¡Casi perfecto! Soy un experto";
-      emoji = "🔥";
-    } else if (percentage >= 60) {
-      message = "¡Buen resultado! Me defiendo bien";
-      emoji = "👍";
-    } else if (percentage >= 40) {
-      message = "No está mal, pero puedo mejorar";
-      emoji = "💪";
-    } else {
-      message = "Esto es más difícil de lo que pensaba";
-      emoji = "😅";
-    }
-
-    const tweetText = `${emoji} ${message}
+    const tweetText = `${emoji} ${tweet}
 
 ¿Letra de Rosalía o versículo de la Biblia?
 
@@ -294,9 +323,24 @@ https://rosalia.unkedition.com/
     );
   };
 
+  const renderResult = () => {
+    const percentage = Math.round((correctAnswers / quoteCount) * 100);
+    const { emoji, screen } = getResult(percentage);
+
+    return (
+      <div className="my-6">
+        <p className="text-5xl mb-3">{emoji}</p>
+        <h2 className="text-2xl font-bold mb-1">{screen}</h2>
+        <p>
+          Has acertado {correctAnswers} de {quoteCount} ({percentage}%)
+        </p>
+      </div>
+    );
+  };
+
   const renderShareButtons = () => {
     return (
-      <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mt-4">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:whitespace-nowrap gap-3 justify-center items-center mt-4">
         <button
           onClick={shareOnTwitter}
           className="btn-share-twitter rounded-lg px-6 py-3 cursor-pointer font-semibold flex items-center gap-2 transition-all hover:scale-105"
@@ -352,7 +396,7 @@ https://rosalia.unkedition.com/
 
         {currentQuote && (
           <>
-            <blockquote className="mb-6 text-2xl italic quote-zone font-bold">
+            <blockquote className="mb-4 sm:mb-6 text-xl sm:text-2xl italic quote-zone font-bold">
               ❝ {currentQuote.frase} ❞
             </blockquote>
 
@@ -362,9 +406,12 @@ https://rosalia.unkedition.com/
           </>
         )}
 
-        {!currentQuote &&
-          correctAnswers + wrongAnswers > 0 &&
-          renderShareButtons()}
+        {!currentQuote && correctAnswers + wrongAnswers > 0 && (
+          <>
+            {renderResult()}
+            {renderShareButtons()}
+          </>
+        )}
 
         {currentQuote && (
           <>
@@ -385,7 +432,12 @@ https://rosalia.unkedition.com/
               </button>
             </div>
 
-            <div className="mt-6 text-lg font-medium flex flex-wrap items-center justify-center gap-2 check-zone">
+            <div className="mt-3 sm:mt-6 text-lg font-medium flex flex-wrap items-center justify-center gap-2 check-zone">
+              {error && (
+                <p role="alert" className="text-base text-red-400">
+                  {error}
+                </p>
+              )}
               {message && (
                 <>
                   {/* Estado de la respuesta */}
@@ -409,7 +461,7 @@ https://rosalia.unkedition.com/
               )}
             </div>
 
-            <div className="mt-8">
+            <div className="mt-3 sm:mt-8">
               <button
                 onClick={nextQuote}
                 disabled={loading || !hasChecked}
@@ -453,7 +505,11 @@ https://rosalia.unkedition.com/
   if (!gameStarted) {
     return (
       <main className="welcome-screen flex items-center justify-center p-4">
-        <WelcomeScreen onStartClick={handleModalOpen} />
+        <WelcomeScreen
+          onStartClick={handleModalOpen}
+          loading={loading}
+          error={error}
+        />
         <StartModal
           isOpen={showModal}
           onClose={() => setShowModal(false)}
