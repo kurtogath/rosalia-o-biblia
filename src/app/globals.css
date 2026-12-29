@@ -35,6 +35,8 @@ body {
   position: relative;
   min-height: 100dvh;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 
 .bg-effect {
@@ -58,7 +60,7 @@ body {
   position: relative;
   z-index: 2;
   display: block;
-  min-height: 100dvh;
+  flex: 1 0 auto;
 }
 
 .score-display {
@@ -167,7 +169,7 @@ body {
 .welcome-screen {
   position: relative;
   z-index: 2;
-  min-height: 100dvh;
+  flex: 1 0 auto;
 }
 
 .welcome-title {
@@ -398,4 +400,124 @@ body {
     flex-direction: row;
     justify-content: center;
   }
+}
+
+/* ============================================
+   PIE, COOKIES Y PÁGINAS LEGALES
+   ============================================ */
+
+.site-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.25rem;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  font-size: 0.8rem;
+  color: #b5b5b5;
+}
+
+.site-footer a,
+.cookie-banner a,
+.legal-page a {
+  text-decoration: underline;
+}
+
+.cookie-banner {
+  position: fixed;
+  z-index: 60;
+  left: 1rem;
+  right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: #1c1c1c;
+  border: 1px solid #4a4a4a;
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.cookie-banner:focus {
+  outline: none;
+}
+
+.cookie-banner-actions {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.cookie-banner-actions button {
+  padding: 0.6rem 1.25rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: #0a0a0a;
+  background: var(--foreground);
+}
+
+.cookie-banner-actions button:hover {
+  background: #ffffff;
+}
+
+@media (min-width: 640px) {
+  .cookie-banner {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.legal-page {
+  position: relative;
+  z-index: 2;
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.legal-page h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 1.5rem 0 0.25rem;
+}
+
+.legal-page h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 2rem 0 0.5rem;
+}
+
+.legal-page h3 {
+  font-weight: 700;
+  margin: 1.25rem 0 0.25rem;
+}
+
+.legal-page p {
+  margin-bottom: 0.75rem;
+}
+
+.legal-page ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.legal-page dt {
+  font-family: var(--font-geist-mono), monospace;
+  margin-top: 0.5rem;
+}
+
+.legal-page dd {
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
 }

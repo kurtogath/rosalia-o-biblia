@@ -1,3 +1,5 @@
+import CookieBanner from "@/components/CookieBanner";
+import SiteFooter from "@/components/SiteFooter";
 import GoogleAnalytics from "@/lib/googleAnalytics";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -133,11 +135,6 @@ export default function RootLayout({
                 url: "https://unkedition.com",
                 logo: "https://rosalia.unkedition.com/icon.webp",
               },
-              aggregateRating: {
-                "@type": "AggregateRating",
-                ratingValue: "4.8",
-                ratingCount: "100",
-              },
             }),
           }}
         />
@@ -145,13 +142,17 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {/* Google Analytics */}
-        {process.env.NEXT_PUBLIC_GA_ID && (
-          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
-        )}
-
         <div className="bg-effect" />
         {children}
+        <SiteFooter />
+
+        {/* Google Analytics, solo con consentimiento */}
+        {process.env.NEXT_PUBLIC_GA_ID && (
+          <>
+            <CookieBanner />
+            <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
+          </>
+        )}
       </body>
     </html>
   );
